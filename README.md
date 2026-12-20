@@ -4,7 +4,7 @@
 
 **Capture Tool** is a Cadence Capture CIS plugin designed to improve schematic drawing efficiency and layout quality.
 
-> 当前发布版本 / Current release: **V1.1** · 支持 / Supported: Cadence 16.x, 17.x, 22.1
+> 当前发布版本 / Current release: **V1.2** · 支持 / Supported: Cadence 16.x, 17.x, 22.1
 >
 > 发现 Bug 请反馈至 / Please report bugs to: yuanyuan.ou1@outlook.com
 
@@ -43,8 +43,8 @@ Capture Tool does not yet provide schematic-accuracy related functions; it focus
 
 ## 安装 / Installation
 
-1. 下载 `Capture Tool_Setup_1.1.exe`
-   Download `Capture Tool_Setup_1.1.exe`
+1. 下载 `Capture Tool_Setup_1.2.exe`
+   Download `Capture Tool_Setup_1.2.exe`
 2. 直接执行 exe 完成安装（无需手动配置加载项）
    Run the exe directly to install (no manual add-on configuration required)
 3. OrCAD 启动时默认不加载插件界面，通过菜单栏按钮加载
@@ -140,10 +140,12 @@ Many parts in a schematic are not mounted (DNP) in actual assembly. Special prop
 
 - 单击按钮即可切换状态，支持单一或多对象：上件 ↔ 不上件
   Click the button to toggle (single or multiple objects): mounted ↔ not mounted
-- 不上件的 Part 属性值设为 **NO**，本体颜色突显为绿色 RGB[0,255,0]；需要上件的设为 **YES**，保持默认颜色且不显示属性
-  Not-mounted parts get value **NO** and are highlighted green RGB[0,255,0]; mounted parts get **YES**, keep default color, and the property is hidden
+- 默认不上件属性值为 **NO**，本体颜色突显为绿色 RGB[0,255,0]；默认上件属性值为 **YES**，保持默认颜色且不显示属性。两者均可通过 `config.json` 修改
+  By default, not-mounted parts get value **NO** and are highlighted green RGB[0,255,0]; mounted parts get **YES**, keep the default color, and the property is hidden. Both values are configurable in `config.json`
 - 属性名默认使用 OrCAD 官方的 **Assembly**，可通过 `config.json` 修改（如 ASSEMBLY、STUFF 等）
   Default property name is OrCAD's official **Assembly**; customizable via `config.json` (e.g., ASSEMBLY, STUFF)
+- `nosolder_prop_color` 只能使用 `config.json` 中列出的十六进制 RGB 值，不允许自行新增或修改这些颜色值
+  `nosolder_prop_color` must be one of the hexadecimal RGB values listed in `config.json`; do not add or change those values
 
 > **导出 BOM / BOM Export**: 上件属性需手动加入 Output 并勾选 **Keyed**，这样相同物料会按上件属性区分开，便于 BOM 维护。
 > When exporting BOM, manually add the assembly property to Output and check **Keyed**, so identical parts are grouped by assembly status for easier BOM maintenance.
@@ -172,9 +174,16 @@ Provides a safer and more convenient way than Excel-based editing for repetitive
 
 ## 配置文件 / Configuration
 
-安装目录下的 `config.json` 支持用户配置上件属性名称 `solder_prop_name`（如 `ASSEMBLY`、`STUFF` 等）。
+安装目录下的 `config.json` 支持以下配置：
 
-The `config.json` file in the installation directory lets you configure the assembly property name `solder_prop_name` (e.g., `ASSEMBLY`, `STUFF`).
+| 字段 / Key | 说明 / Description |
+|---|---|
+| `solder_prop_name` | 上件属性名称，如 `ASSEMBLY`、`STUFF`；默认 `ASSEMBLY` / Assembly property name, e.g. `ASSEMBLY`, `STUFF`; default `ASSEMBLY` |
+| `solder_prop_value` | 表示上件的属性值，如 `YES`、`OK`；默认 `YES` / Value for mounted parts, e.g. `YES`, `OK`; default `YES` |
+| `nosolder_prop_value` | 表示不上件的属性值，如 `NO`、`NC`；默认 `NO` / Value for not-mounted parts, e.g. `NO`, `NC`; default `NO` |
+| `nosolder_prop_color` | 不上件本体的颜色，只能使用文件中列出的十六进制 RGB 值 / Color for not-mounted parts; must be one of the listed hexadecimal RGB values |
+
+The `config.json` file in the installation directory supports the settings above.
 
 ---
 
@@ -187,6 +196,7 @@ The `config.json` file in the installation directory lets you configure the asse
 | V0.3 | ① 插件窗口永远置为 OrCAD 的子窗口，仅在 OrCAD 窗口内顶层显示，不覆盖其他软件窗口 / Plugin window is now an OrCAD child window, topmost only within OrCAD, never covering other applications<br>② NetAlias 放置位置优化，计算就近格点放置 / NetAlias placement snaps to nearest grid point<br>③ 适配 OrCAD 16.x 版本 / Added OrCAD 16.x support | 2026-02 |
 | V1.0 | ① 安装目录新增 config.json 文件，支持用户配置上件属性名称 solder_prop_name / Added config.json for custom solder property name<br>② 自动获取 Cadence 安装路径 / Auto-detect Cadence installation path | 2026-03 |
 | V1.1 | ① 所有 Offpage 按钮功能优化，选中 Wire 可一键改变 Offpage 箭头方向 / All Offpage buttons improved: change arrow direction with one click on selected wire<br>② 若端点处有 Offpage 以外的连接对象时不再放置 Offpage / No longer places Offpage when other connecting objects exist at the endpoint | 2026-05 |
+| V1.2 | ① `config.json` 新增上件属性值 `solder_prop_value`、不上件属性值 `nosolder_prop_value` 与不上件颜色 `nosolder_prop_color` 配置 / Added `solder_prop_value`, `nosolder_prop_value` and `nosolder_prop_color` to `config.json` | 2026-12 |
 
 ---
 
